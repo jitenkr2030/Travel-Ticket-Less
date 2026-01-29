@@ -1,0 +1,514 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Users (Travelers)
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  phone             String?   @unique
+  name              String
+  avatar            String?
+  dateOfBirth       DateTime?
+  gender            String?
+  nationality       String?
+  passportNumber    String?
+  idVerified        Boolean   @default(false)
+  emailVerified     Boolean   @default(false)
+  phoneVerified     Boolean   @default(false)
+  preferredLanguage String    @default("en")
+  preferredCurrency String    @default("INR")
+  walletBalance     Float     @default(0)
+  totalSpent        Float     @default(0)
+  membershipLevel   String    @default("bronze") // bronze, silver, gold, platinum
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  bookings          Booking[]
+  reviews           Review[]
+  savedDestinations SavedDestination[]
+  travelGroupMembers TravelGroupMember[]
+  notifications     Notification[]
+  paymentMethods    PaymentMethod[]
+  walletTransactions WalletTransaction[]
+
+  @@map("users")
+}
+
+// Partners (Vendors)
+model Partner {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  phone             String    @unique
+  businessName      String
+  businessType      String    // hotel, transport, tour_operator, activity_provider
+  description       String?
+  logo              String?
+  coverImage        String?
+  website           String?
+  address           String?
+  city              String?
+  state             String?
+  country           String
+  postalCode        String?
+  latitude          Float?
+  longitude         Float?
+  gstNumber         String?
+  panNumber         String?
+  bankAccount       String?
+  ifscCode          String?
+  commissionRate    Float     @default(0.10) // 10% default commission
+  rating            Float     @default(0)
+  totalReviews      Int       @default(0)
+  isVerified        Boolean   @default(false)
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  listings          Listing[]
+  bookings          Booking[]
+  reviews           Review[]
+  payouts           Payout[]
+
+  @@map("partners")
+}
+
+// Listings (Hotels, Tours, Activities, Transport)
+model Listing {
+  id                String    @id @default(cuid())
+  partnerId         String
+  title             String
+  description       String
+  category          String    // hotel, tour, activity, transport
+  subCategory       String?   // beach, heritage, adventure, etc.
+  location          String
+  city              String
+  state             String?
+  country           String
+  latitude          Float?
+  longitude         Float?
+  images            String?   // JSON array of image URLs
+  amenities         String?   // JSON array of amenities
+  price             Float
+  currency          String    @default("INR")
+  pricingType       String    // per_night, per_person, per_group, per_hour
+  maxGuests         Int?
+  available         Boolean   @default(true)
+  instantBooking    Boolean   @default(false)
+  checkInTime       String?   // for hotels
+  checkOutTime      String?   // for hotels
+  cancellationPolicy String   // flexible, moderate, strict
+  houseRules        String?
+  safetyFeatures    String?   // JSON array of safety features
+  accessibility     String?   // JSON array of accessibility features
+  minBookingDays    Int       @default(1)
+  maxBookingDays    Int?
+  seasonalPricing   String?   // JSON with seasonal pricing
+  discountRules     String?   // JSON with discount rules
+  rating            Float     @default(0)
+  totalReviews      Int       @default(0)
+  isFeatured        Boolean   @default(false)
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  partner           Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  bookingItems      BookingItem[]
+  reviews           Review[]
+  availability      Availability[]
+  pricingOptions    PricingOption[]
+
+  @@map("listings")
+}
+
+// Availability for listings
+model Availability {
+  id          String   @id @default(cuid())
+  listingId   String
+  date        DateTime
+  available   Boolean  @default(true)
+  price       Float?
+  maxBookings Int      @default(1)
+  currentBookings Int   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, date])
+  @@map("availability")
+}
+
+// Pricing options for listings
+model PricingOption {
+  id          String   @id @default(cuid())
+  listingId   String
+  name        String   // e.g., "Standard Room", "Deluxe Package"
+  description String?
+  price       Float
+  currency    String   @default("INR")
+  maxGuests   Int
+  amenities   String?  // JSON array of additional amenities
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  bookingItems BookingItem[]
+
+  @@map("pricing_options")
+}
+
+// Bookings
+model Booking {
+  id                String    @id @default(cuid())
+  userId            String
+  partnerId         String
+  bookingNumber     String    @unique
+  status            String    @default("pending") // pending, confirmed, cancelled, completed
+  totalAmount       Float
+  currency          String    @default("INR")
+  discountAmount    Float     @default(0)
+  taxAmount         Float     @default(0)
+  finalAmount       Float
+  paymentStatus     String    @default("pending") // pending, paid, refunded, partially_refunded
+  paymentMethod     String?
+  bookingType       String    // hotel, tour, activity, transport
+  checkInDate       DateTime?
+  checkOutDate      DateTime?
+  numberOfGuests    Int       @default(1)
+  specialRequests   String?
+  qrCode            String?   // Unique QR code for ticket-less travel
+  qrCodeExpiry      DateTime?
+  isQrCodeUsed      Boolean   @default(false)
+  cancellationReason String?
+  cancelledAt       DateTime?
+  refundedAt        DateTime?
+  refundAmount      Float?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner           Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  bookingItems      BookingItem[]
+  payments          Payment[]
+  reviews           Review[]
+  notifications     Notification[]
+
+  @@map("bookings")
+}
+
+// Individual booking items (for multiple services in one booking)
+model BookingItem {
+  id              String   @id @default(cuid())
+  bookingId       String
+  listingId       String
+  pricingOptionId String?
+  serviceDate     DateTime
+  quantity        Int      @default(1)
+  unitPrice       Float
+  totalPrice      Float
+  currency        String   @default("INR")
+  status          String   @default("confirmed")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  listing         Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  pricingOption   PricingOption? @relation(fields: [pricingOptionId], references: [id])
+
+  @@map("booking_items")
+}
+
+// Destinations
+model Destination {
+  id                String    @id @default(cuid())
+  name              String
+  description       String
+  country           String
+  state             String?
+  city              String?
+  latitude          Float?
+  longitude         Float?
+  category          String    // beach, mountain, heritage, adventure, spiritual, etc.
+  bestTimeToVisit   String?
+  averageStay       String?   // e.g., "2-3 days"
+  averageBudget     String?   // e.g., "₹5,000 - ₹10,000"
+  images            String?   // JSON array of image URLs
+  attractions       String?   // JSON array of attractions
+  activities        String?   // JSON array of activities
+  climate           String?
+  culture           String?
+  cuisine           String?
+  transportation    String?
+  accommodation     String?
+  tips              String?
+  isPopular         Boolean   @default(false)
+  isTrending        Boolean   @default(false)
+  featuredRank      Int?
+  searchTags        String?   // JSON array of search tags
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  savedDestinations SavedDestination[]
+  itineraryItems    ItineraryItem[]
+
+  @@map("destinations")
+}
+
+// Saved destinations by users
+model SavedDestination {
+  id            String   @id @default(cuid())
+  userId        String
+  destinationId String
+  createdAt     DateTime @default(now())
+
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, destinationId])
+  @@map("saved_destinations")
+}
+
+// Travel Groups
+model TravelGroup {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdBy   String
+  destination String?
+  startDate   DateTime?
+  endDate     DateTime?
+  budget      Float?
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  members     TravelGroupMember[]
+  itineraries Itinerary[]
+
+  @@map("travel_groups")
+}
+
+// Travel Group Members
+model TravelGroupMember {
+  id            String   @id @default(cuid())
+  groupId       String
+  userId        String
+  role          String   @default("member") // admin, member
+  joinedAt      DateTime @default(now())
+
+  // Relations
+  group         TravelGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@map("travel_group_members")
+}
+
+// Itineraries
+model Itinerary {
+  id          String   @id @default(cuid())
+  groupId     String?
+  userId      String?  // For personal itineraries
+  name        String
+  description String?
+  destination String
+  startDate   DateTime
+  endDate     DateTime
+  budget      Float?
+  currency    String   @default("INR")
+  isPublic    Boolean  @default(false)
+  isTemplate  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  group       TravelGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  items       ItineraryItem[]
+
+  @@map("itineraries")
+}
+
+// Itinerary Items
+model ItineraryItem {
+  id            String   @id @default(cuid())
+  itineraryId   String
+  destinationId String?
+  day           Int
+  startTime     String?
+  endTime       String?
+  title         String
+  description   String?
+  location      String?
+  latitude      Float?
+  longitude     Float?
+  category      String   // accommodation, transport, activity, dining, sightseeing
+  cost          Float?
+  currency      String   @default("INR")
+  bookingId     String?  // Link to actual booking if made
+  order         Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  itinerary     Itinerary   @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  destination   Destination? @relation(fields: [destinationId], references: [id])
+
+  @@map("itinerary_items")
+}
+
+// Reviews
+model Review {
+  id          String   @id @default(cuid())
+  userId      String
+  partnerId   String?
+  listingId   String?
+  bookingId   String?
+  rating      Int      // 1-5 stars
+  title       String?
+  content     String
+  images      String?  // JSON array of review image URLs
+  isVerified  Boolean  @default(false)
+  helpful     Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner     Partner?  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  listing     Listing?  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  booking     Booking?  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+// Payment Methods
+model PaymentMethod {
+  id            String   @id @default(cuid())
+  userId        String
+  type          String   // card, upi, net_banking, wallet
+  provider      String?  // visa, mastercard, gpay, phonepe, etc.
+  lastFour      String?  // Last 4 digits for cards
+  expiryDate    String?  // For cards
+  isDefault     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+
+  @@map("payment_methods")
+}
+
+// Payments
+model Payment {
+  id            String   @id @default(cuid())
+  bookingId     String
+  userId        String
+  paymentMethodId String?
+  amount        Float
+  currency      String   @default("INR")
+  status        String   @default("pending") // pending, processing, completed, failed, refunded
+  gateway       String?  // razorpay, stripe, etc.
+  gatewayTxnId  String?  // Transaction ID from payment gateway
+  gatewayResponse String? // JSON response from gateway
+  refundId      String?
+  refundAmount  Float?
+  refundedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  booking       Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentMethod PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+
+  @@map("payments")
+}
+
+// Wallet Transactions
+model WalletTransaction {
+  id            String   @id @default(cuid())
+  userId        String
+  type          String   // credit, debit
+  amount        Float
+  currency      String   @default("INR")
+  description   String
+  category      String   // refund, cashback, topup, payment
+  referenceId   String?  // Booking ID or other reference
+  balance       Float    // Balance after transaction
+  createdAt     DateTime @default(now())
+
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallet_transactions")
+}
+
+// Partner Payouts
+model Payout {
+  id            String   @id @default(cuid())
+  partnerId     String
+  amount        Float
+  currency      String   @default("INR")
+  status        String   @default("pending") // pending, processing, completed, failed
+  period        String   // e.g., "2024-01"
+  description   String?
+  bankReference String?
+  processedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  partner       Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@map("payouts")
+}
+
+// Notifications
+model Notification {
+  id            String   @id @default(cuid())
+  userId        String
+  bookingId     String?
+  type          String   // booking, payment, trip_reminder, promotion
+  title         String
+  message       String
+  data          String?  // JSON data for additional info
+  isRead        Boolean  @default(false)
+  isPush        Boolean  @default(false)
+  isEmail       Boolean  @default(false)
+  isSms         Boolean  @default(false)
+  sentAt        DateTime?
+  createdAt     DateTime @default(now())
+
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking       Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}

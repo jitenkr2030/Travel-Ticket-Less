@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import jwt from 'jsonwebtoken'
+
+export async function GET(request: NextRequest) {
+  try {
+    const token = request.cookies.get('auth-token')?.value
+
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Not authenticated' },
+        { status: 401 }
+      )
+    }
+
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as {
+      userId: string
+      email: string
+    }
+
+    // Get user from database
+    const user = await db.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        phone: true,
+        avatar: true,
+        dateOfBirth: true,
+        gender: true,
+        nationality: true,
+        preferredLanguage: true,
+        preferredCurrency: true,
+        walletBalance: true,
+        membershipLevel: true,
+        createdAt: true,
+      }
+    })
+
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      )
+    }
+
+    return NextResponse.json({ user })
+
+  } catch (error) {
+    console.error('Auth verification error:', error)
+    return NextResponse.json(
+      { error: 'Invalid token' },
+      { status: 401 }
+    )
+  }
+}
