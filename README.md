@@ -1,141 +1,294 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# 🌍 TravelTicketLess - Travel Without Tickets
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+A comprehensive, full-stack travel platform that enables completely **ticket-less travel** using QR codes and digital passes. Plan, book, and travel without any paper tickets!
 
-## ✨ Technology Stack
+## 🎯 Core Features
 
-This scaffold provides a robust foundation built with:
+### 🎫 **100% Ticket-Less Travel**
+- **QR Code System**: Complete digital pass management
+- **Mobile Wallet**: All your tickets in one place
+- **Partner Scanning**: Vendors can scan QR codes for check-in
+- **Offline Support**: QR codes work without internet
 
-### 🎯 Core Framework
-- **⚡ Next.js 16** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+### 🤖 **AI-Powered Trip Planning**
+- **Smart Itineraries**: AI generates personalized trip plans
+- **Budget Optimization**: Get the best value for your money
+- **Preference-Based Planning**: Tailored to your travel style
+- **Real-time Updates**: Dynamic itinerary adjustments
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+### 🌍 **Destination Discovery**
+- **Advanced Search**: Find destinations by location, budget, preferences
+- **Rich Content**: Detailed guides, photos, and local tips
+- **Trending Destinations**: Discover popular and emerging locations
+- **Category Filtering**: Beach, Mountain, Heritage, Adventure, Spiritual
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
+### 📱 **Mobile-First Experience**
+- **Responsive Design**: Works perfectly on all devices
+- **Mobile App Interface**: Dedicated mobile layouts
+- **Touch-Friendly**: Optimized for mobile interactions
+- **Bottom Navigation**: Intuitive mobile navigation
 
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Fetch** - Promise-based HTTP request
+### 🏢 **Partner Management**
+- **Vendor Dashboard**: Complete business management tools
+- **Listing Management**: Hotels, tours, activities, transport
+- **Booking Management**: Real-time booking updates
+- **Revenue Analytics**: Comprehensive business insights
 
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
+### 🛡️ **Admin Panel**
+- **Platform Oversight**: Complete system management
+- **User Management**: Monitor and manage all users
+- **Analytics Dashboard**: Platform-wide insights
+- **Content Moderation**: Ensure quality and safety
 
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
+## 🚀 Technology Stack
 
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
+### Frontend
+- **Next.js 16** with App Router
+- **TypeScript** for type safety
+- **Tailwind CSS** for styling
+- **shadcn/ui** component library
+- **Framer Motion** for animations
 
-## 🎯 Why This Scaffold?
+### Backend
+- **Next.js API Routes** for full-stack functionality
+- **Prisma ORM** with SQLite database
+- **JWT Authentication** for all user types
+- **QR Code Generation** and validation
 
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
+### Database
+- **20+ Models** covering all aspects
+- **Complete Relationships** between entities
+- **Migration-Ready** schema
+- **Seed Scripts** for demo data
 
-## 🚀 Quick Start
-
-```bash
-# Install dependencies
-bun install
-
-# Start development server
-bun run dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun start
-```
-
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
-
-## 🤖 Powered by Z.ai
-
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
-
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
-
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
-
-## 📁 Project Structure
+## 🏗️ Project Structure
 
 ```
 src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
+├── app/                          # Next.js App Router
+│   ├── api/                     # API endpoints
+│   │   ├── auth/               # Authentication
+│   │   ├── bookings/           # Booking management
+│   │   ├── destinations/       # Destination data
+│   │   ├── notifications/      # Notification system
+│   │   ├── partners/           # Partner APIs
+│   │   ├── qr-code/            # QR code system
+│   │   └── trip-planner/       # AI trip planning
+│   ├── auth/                   # User auth pages
+│   ├── admin/                  # Admin panel
+│   ├── partner/                # Partner portal
+│   ├── mobile/                 # Mobile interface
+│   ├── destinations/           # Destination discovery
+│   ├── trip-planner/           # AI trip planning
+│   └── wallet/                 # Digital wallet
+├── components/
+│   ├── mobile/                 # Mobile components
+│   ├── notifications/          # Notification system
+│   └── ui/                     # shadcn/ui components
+├── contexts/                    # React contexts
+├── lib/                        # Utilities
+└── hooks/                      # Custom hooks
 ```
 
-## 🎨 Available Features & Components
+## 🎮 Demo Credentials
 
-This scaffold includes a comprehensive set of modern web development tools:
+### 👤 **User Access**
+- **Email**: `demo@travelticketless.com`
+- **Password**: Any password
+- **Features**: Full user experience with wallet, bookings, notifications
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
+### 🏢 **Partner Access**
+- **Email**: `goa-paradise-resort@example.com`
+- **Password**: Any password
+- **Features**: Complete partner dashboard with QR scanning
 
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+### 🛡️ **Admin Access**
+- **Username**: `admin`
+- **Password**: `admin123`
+- **Features**: Full platform management and analytics
 
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+## 🚀 Quick Start
 
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Fetch + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+### Prerequisites
+- Node.js 18+ 
+- Bun (recommended) or npm/yarn
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+### Installation
 
-## 🤝 Get Started with Z.ai
+```bash
+# Clone the repository
+git clone https://github.com/jitenkr2030/Travel-Ticket-Less.git
+cd Travel-Ticket-Less
 
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
+# Install dependencies
+bun install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your configuration
+
+# Set up the database
+bun run db:push
+
+# Seed demo data
+bunx tsx scripts/seed-destinations.ts
+bunx tsx scripts/seed-partners.ts
+bunx tsx scripts/seed-demo-data.ts
+
+# Start development server
+bun run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to see the application.
+
+### Available Scripts
+
+```bash
+# Development
+bun run dev          # Start development server
+bun run lint          # Run ESLint
+bun run type-check    # Run TypeScript checks
+
+# Database
+bun run db:push       # Push schema to database
+bun run db:studio     # Open Prisma Studio
+bun run db:seed       # Seed database with demo data
+
+# Production
+bun run build         # Build for production
+bun run start         # Start production server
+```
+
+## 🌟 Key Features in Detail
+
+### 📱 **Mobile Experience**
+- Dedicated mobile routes (`/mobile/*`)
+- Touch-optimized interfaces
+- Bottom navigation
+- Swipe gestures
+- Mobile-specific components
+
+### 🔔 **Notification System**
+- Real-time notifications
+- Multiple types: booking, payment, reminders
+- Read/unread status
+- Push notification support
+- Email integration
+
+### 💳 **Payment & Wallet**
+- Digital wallet integration
+- Multiple payment methods
+- Transaction history
+- Wallet balance tracking
+- Automatic refunds
+
+### 📊 **Analytics & Reporting**
+- User activity tracking
+- Partner revenue analytics
+- Platform-wide insights
+- Booking trends
+- Performance metrics
+
+## 🔧 Configuration
+
+### Environment Variables
+Create a `.env` file with:
+
+```env
+# Database
+DATABASE_URL="file:./db/custom.db"
+
+# JWT Secret
+JWT_SECRET="your-super-secret-jwt-key"
+
+# Next.js
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-nextauth-secret"
+```
+
+### Database Setup
+The application uses SQLite with Prisma ORM. The schema includes:
+
+- **Users & Authentication**
+- **Partners & Listings**
+- **Bookings & Payments**
+- **Destinations & Itineraries**
+- **Notifications & Reviews**
+- **Wallet & Transactions**
+
+## 🎯 Use Cases
+
+### For Travelers
+- Discover and explore destinations
+- Plan trips with AI assistance
+- Book hotels, tours, and activities
+- Manage all bookings digitally
+- Travel with QR code passes
+
+### For Partners
+- List and manage services
+- Process bookings efficiently
+- Scan QR codes for check-in
+- Track revenue and analytics
+- Communicate with customers
+
+### For Admins
+- Oversee platform operations
+- Manage users and partners
+- Monitor platform health
+- Generate reports
+- Ensure content quality
+
+## 🛣️ Roadmap
+
+### Upcoming Features
+- [ ] Real-time chat support
+- [ ] Advanced AI recommendations
+- [ ] Multi-language support
+- [ ] Advanced analytics dashboard
+- [ ] Mobile app (React Native)
+- [ ] Payment gateway integrations
+- [ ] Social features
+- [ ] Loyalty program
+
+### Technical Improvements
+- [ ] Microservices architecture
+- [ ] Advanced caching
+- [ ] Real-time WebSocket features
+- [ ] Advanced search with Elasticsearch
+- [ ] Image processing with Cloudinary
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+
+### Development Process
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Built with [Next.js](https://nextjs.org/)
+- UI components by [shadcn/ui](https://ui.shadcn.com/)
+- Database with [Prisma](https://www.prisma.io/)
+- Icons by [Lucide](https://lucide.dev/)
+
+## 📞 Support
+
+For support, please:
+- Create an issue on GitHub
+- Email us at support@travelticketless.com
+- Check our [Documentation](https://docs.travelticketless.com)
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+**🌍 TravelTicketLess - Your Complete Ticket-Less Travel Solution!**
+
+*Plan. Book. Travel — No Paper. No Hassle.* ✈️🎫
